@@ -279,6 +279,55 @@ return res.choices[0].message.content
 abort:()=>{},
 unload:()=>engine.exit()}
 }
+async function startOllamaCoach(modelName,epoch){
+return {mode:'ollama',size:modelName,
+chat:async(req,signal)=>{
+const res=await fetch('http://localhost:11434/api/chat',{
+method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({model:modelName,messages:req.cpuMessages||req.messages,stream:false,options:{temperature:0.18,num_predict:req.max_tokens}}),
+signal
+})
+if(!res.ok)throw Error('Ollama error '+res.status)
+const data=await res.json()
+return data.message.content
+},
+abort:()=>{},
+unload:()=>{}}
+}
+async function switchOllamaCoach(modelName){
+if(coachState.busy)return
+const epoch=++coachEpoch
+inform({busy:true,size:modelName,ready:false,mode:'ollama',message:'Connecting to Ollama…'})
+localStorage.removeItem('studioModel')
+const previous=loadedCoach
+loadedCoach=null
+try{
+if(previous){try{await previous.unload()}catch(e){}}
+if(!modelName){inform({size:'',message:''});return}
+let tags
+try{
+const res=await fetch('http://localhost:11434/api/tags',{signal:AbortSignal.timeout(5000)})
+if(!res.ok)throw Error('ollama-not-running')
+tags=await res.json()
+}catch(e){throw Error('ollama-not-running')}
+const available=(tags.models||[]).map(m=>m.name)
+if(!available.some(n=>n===modelName||n.startsWith(modelName+':'))){
+throw Error('ollama-model-missing:'+modelName)
+}
+const engine=await startOllamaCoach(modelName,epoch)
+if(epoch!==coachEpoch){try{await engine.unload()}catch(e){};return}
+loadedCoach=engine
+localStorage.setItem('studioModel',modelName)
+inform({ready:true,mode:'ollama',message:'Connected to Ollama ('+modelName+'). Reviews run on your laptop.'})
+}catch(e){
+console.warn('Ollama connection failed',e)
+let msg='Could not connect to Ollama.'
+if(e.message==='ollama-not-running')msg='Ollama is not running on http://localhost:11434. Start the Ollama app, then try again.'
+else if(e.message.startsWith('ollama-model-missing:'))msg='Ollama model '+modelName+' not found. Run: ollama pull '+modelName
+else msg+=' Error: '+e.message
+inform({size:'',mode:'',ready:false,message:msg+' Standard grading stays on.'})
+}finally{inform({busy:false})}
+}
 async function switchCoach(size){
 if(coachState.busy)return
 const epoch=++coachEpoch
@@ -309,21 +358,36 @@ inform({size:'',mode:'',ready:false,message:blocked?'Qwen3.5 '+size+'B could not
 }
 function ModelSettings(){
 const h=N.createElement,c=useCoach(),cpuOnly=c.gpu===false
+const [tab,setTab]=N.useState(c.mode==='ollama'?'ollama':'local')
 const pick=c.size&&(!cpuOnly||cpuModels[c.size])?c.size:(cpuOnly?'0.8':'4')
 const [choice,select]=N.useState(pick)
+const [ollamaModel,setOllamaModel]=N.useState((c.mode==='ollama'&&c.size)?c.size:'qwen3:0.8b')
 N.useEffect(()=>{if(c.size)select(c.size)},[c.size])
 const chosen=cpuOnly&&!cpuModels[choice]?'0.8':choice
-const labels=cpuOnly?[['0.8','0.8B · Light (CPU)'],['2','2B · Slower on CPU'],['4','4B · Needs WebGPU'],['9','9B · Needs WebGPU']]:[['0.8','0.8B · Light'],['2','2B · Smaller laptops'],['4','4B · Balanced'],['9','9B · Highest capacity']]
+const localLabels=cpuOnly?[['0.8','0.8B · Light (CPU)'],['2','2B · Slower on CPU'],['4','4B · Needs WebGPU'],['9','9B · Needs WebGPU']]:[['0.8','0.8B · Light'],['2','2B · Smaller laptops'],['4','4B · Balanced'],['9','9B · Highest capacity']]
 const sizeNote=cpuOnly?({'0.8':'0.5','2':'1.3'})[chosen]:({'0.8':'1','2':'1.5','4':'3','9':'6'})[chosen]
+const readyName=c.mode==='ollama'?c.size:'Qwen3.5 '+c.size+'B'
 return h('details',{id:'model-settings',className:'rounded-xl border border-border bg-card px-4 py-3 text-sm mb-4'},
-h('summary',{style:{cursor:'pointer',fontWeight:600}},'On-device AI · '+(c.ready?'Qwen3.5 '+c.size+'B'+(c.mode==='cpu'?' (CPU)':''):c.busy?'Loading '+c.size+'B…':'Standard')+'   ·   '+(c.ready?'Settings':'Choose model')),
+h('summary',{style:{cursor:'pointer',fontWeight:600}},'On-device AI · '+(c.ready?(readyName+(c.mode==='cpu'?' (CPU)':c.mode==='ollama'?' (Ollama)':'')):c.busy?'Loading…':'Standard')+'   ·   '+(c.ready?'Settings':'Choose model')),
+h('div',{style:{display:'flex',gap:8,marginBottom:12}},
+h('button',{className:'rounded-lg border px-3 py-1 text-xs '+(tab==='local'?'bg-primary text-primary-foreground':'border-transparent'),onClick:()=>setTab('local')},'Local (browser)'),
+h('button',{className:'rounded-lg border px-3 py-1 text-xs '+(tab==='ollama'?'bg-primary text-primary-foreground':'border-transparent'),onClick:()=>setTab('ollama')},'Ollama (laptop)')),
+tab==='local'?(
 h('p',{className:'mt-3'},cpuOnly?'WebGPU is not available in this browser, so Qwen3.5 runs on the CPU instead. It stays on this device. 0.8B works in most browsers; replies take longer than with WebGPU.':'Enable a local language model for stricter feedback and first-person rewrites. Standard analysis stays available without WebGPU.'),
 h('div',{style:{display:'flex',gap:10,flexWrap:'wrap',margin:'12px 0'}},
-h('select',{value:chosen,disabled:c.busy,'aria-label':'Local model size',className:'rounded-lg border bg-background px-3 py-2',style:{maxWidth:'100%'},onChange:e=>select(e.target.value)},...labels.map(([value,label])=>h('option',{key:value,value,disabled:cpuOnly&&!cpuModels[value]},'Qwen3.5 '+label))),
+h('select',{value:chosen,disabled:c.busy,'aria-label':'Local model size',className:'rounded-lg border bg-background px-3 py-2',style:{maxWidth:'100%'},onChange:e=>select(e.target.value)},...localLabels.map(([value,label])=>h('option',{key:value,value,disabled:cpuOnly&&!cpuModels[value]},'Qwen3.5 '+label))),
 h('button',{className:'rounded-lg bg-primary text-primary-foreground px-3 py-2',disabled:c.busy||(c.size===chosen&&c.ready),onClick:()=>switchCoach(chosen)},c.size===chosen&&c.ready?'Enabled':'Download & enable'),
 c.ready&&h('button',{className:'underline',disabled:c.busy,onClick:()=>switchCoach('')},'Use standard')),
 h('p',{className:'text-xs text-muted-foreground'},'Allow about '+sizeNote+' GB for '+(cpuOnly?'the download and extra memory. No WebGPU needed; expect slower replies.':'downloads and extra graphics memory.')+' Use Wi-Fi. The browser caches weights when possible and remembers your choice on this device. Models may give inaccurate advice. Check every rewrite.'),
-h('p',{role:'status',className:'mt-2'},c.message))
+h('p',{role:'status',className:'mt-2'},c.message)
+):(
+h('p',{className:'mt-3'},'Use Ollama running on your laptop. Reviews run locally on your machine—no browser model download. First install Ollama, then run: ollama pull qwen3:0.8b'),
+h('div',{style:{display:'flex',gap:10,flexWrap:'wrap',margin:'12px 0'}},
+h('input',{value:ollamaModel,onChange:e=>setOllamaModel(e.target.value),placeholder:'qwen3:0.8b',className:'rounded-lg border bg-background px-3 py-2',style:{flex:1,minWidth:180}}),
+h('button',{className:'rounded-lg bg-primary text-primary-foreground px-3 py-2',disabled:c.busy,onClick:()=>switchOllamaCoach(ollamaModel.trim())},c.mode==='ollama'&&c.ready&&c.size===ollamaModel?'Connected':'Connect'),
+c.ready&&c.mode==='ollama'&&h('button',{className:'underline',disabled:c.busy,onClick:()=>switchOllamaCoach('')},'Disconnect')),
+h('p',{role:'status',className:'mt-2'},c.message)
+))
 }
 probeGpu()
 const savedModel=localStorage.getItem('studioModel')
@@ -363,13 +427,13 @@ return {...base,scores,avg:(scores.reduce((sum,s)=>sum+s.score,0)/5).toFixed(1),
 function runCoach(j){
 const base=j.standard,text=j.text,epoch=coachEpoch,model=loadedCoach
 if(!base||!model||!coachState.ready||j.pending)return
-const label='Qwen3.5 '+coachState.size+'B'
+const label=coachState.mode==='ollama'?'Ollama ('+coachState.size+')':'Qwen3.5 '+coachState.size+'B'
 j.pending=true;j.notice='Waiting for '+label+'…';j.change()
 coachQueue=coachQueue.then(async()=>{
 let timer,controller
 try{
 if(epoch!==coachEpoch||j.standard!==base)throw Error('changed')
-j.notice=label+' is reviewing your answer locally'+(model.mode==='cpu'?' on the CPU, so it may take a minute.':'.')+' Standard results are shown while you wait.';j.change()
+j.notice=label+' is reviewing your answer locally'+(model.mode==='cpu'?' on the CPU, so it may take a minute.':model.mode==='ollama'?' on your laptop via Ollama, so it may take a minute.':'.')+' Standard results are shown while you wait.';j.change()
 const r=coachingRequest(j.task,j.q,text,base.scores.map(s=>s.label),!!j.typed)
 controller=typeof AbortController!=='undefined'?new AbortController():null
 const cpuTimeout=model.mode==='cpu'?600000:360000
@@ -398,7 +462,7 @@ finally{clearTimeout(timer);j.pending=false;j.change()}
 function ReviewChoice({job}){
 const h=N.createElement,c=useCoach()
 return h('div',{className:'mt-2 text-sm'},h('p',{role:'status'},job.notice||'Standard analysis'),
-!job.pending&&c.ready&&job.report.model!=='Qwen3.5 '+c.size+'B'&&h('button',{className:'underline',onClick:()=>runCoach(job)},'Review with Qwen3.5 '+c.size+'B'),
+!job.pending&&c.ready&&job.report.model!==(c.mode==='ollama'?'Ollama ('+c.size+')':'Qwen3.5 '+c.size+'B')&&h('button',{className:'underline',onClick:()=>runCoach(job)},'Review with '+(c.mode==='ollama'?'Ollama ('+c.size+')':'Qwen3.5 '+c.size+'B')),
 !c.ready&&h('small',null,'Choose a model under On-device AI above to add language model feedback.'))
 }
 
@@ -773,9 +837,9 @@ fold('Sources',panels[6]))
 
 function guideContent(){return d.jsxs("div",{className:"space-y-8",children:[d.jsxs("div",{children:[d.jsx("div",{className:"text-xs font-semibold uppercase tracking-widest text-primary",children:"Reference"}),d.jsx("h1",{className:"mt-1 font-display text-xl font-bold",children:"McMaster, U of T and Casper"}),d.jsx("p",{className:"mt-1 max-w-prose text-sm text-muted-foreground",children:"The formats, the frameworks that score well, and the rubrics you are scoring yourself against."})]}),d.jsxs("section",{className:"grid gap-4 md:grid-cols-2 lg:grid-cols-3",children:[d.jsxs("div",{className:"rounded-xl border border-primary/20 bg-maroon-soft/50 p-5",children:[d.jsxs("div",{className:"flex items-center gap-2",children:[d.jsx(Ah,{className:"h-4 w-4 text-primary"}),d.jsx("h2",{className:"font-display text-lg font-bold text-primary",children:"McMaster Engineering supplementary application"})]}),d.jsxs("ul",{className:"mt-3 space-y-2 text-sm text-foreground/90",children:[d.jsx(at,{label:"Platform",children:"Kira Talent, completed once for all Faculty of Engineering programs."}),d.jsx(at,{label:"Structure",children:"3 video responses + 1 written response."}),d.jsx(at,{label:"Video timing",children:"10 seconds to prepare, 2 minutes to answer, per question."}),d.jsx(at,{label:"Written timing",children:"7 minutes total to read and respond; no word limit."}),d.jsx(at,{label:"What is scored",children:"Engagement, collaboration, innovation & creativity, and resilience."}),d.jsx(at,{label:"What is not",children:"No technical or skill-testing questions, and no advance questions."}),d.jsx(at,{label:"Rule",children:"Your own original work — no AI, other people, or external sources."})]})]}),d.jsx(TorontoGuide,{}),d.jsxs("div",{className:"rounded-xl border border-casper/20 bg-casper-soft/60 p-5",children:[d.jsxs("div",{className:"flex items-center gap-2",children:[d.jsx(Dw,{className:"h-4 w-4 text-casper"}),d.jsx("h2",{className:"font-display text-lg font-bold text-casper",children:"Casper test"})]}),d.jsxs("ul",{className:"mt-3 space-y-2 text-sm text-foreground/90",children:[d.jsx(at,{label:"Structure",children:"11 scenarios: 4 video-response, then 7 typed-response."}),d.jsx(at,{label:"Questions",children:"2 open-ended questions per scenario (22 total)."}),d.jsx(at,{label:"Video timing",children:"1 minute to answer each question, questions shown one at a time."}),d.jsx(at,{label:"Typed timing",children:"3.5 minutes total for both questions in a scenario."}),d.jsx(at,{label:"Reflection",children:"About 30 seconds to think before responding."}),d.jsx(at,{label:"Scoring",children:"Trained human raters on a 1–9 scale per response, reported as a quartile."}),d.jsx(at,{label:"No right answer",children:"Raters reward reasoning, empathy, and professionalism — not a single correct choice."})]})]})]}),d.jsxs("section",{children:[d.jsxs("div",{className:"flex items-center gap-2",children:[d.jsx(zw,{className:"h-4 w-4 text-primary"}),d.jsx("h2",{className:"font-display text-lg font-bold",children:"Three ways to structure an answer"})]}),d.jsxs("div",{className:"mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-3",children:[d.jsxs("div",{className:"rounded-xl border border-border bg-card p-5",children:[d.jsx("h3",{className:"font-display text-base font-bold",children:"STAR — for McMaster stories"}),d.jsx("p",{className:"mt-1 text-sm text-muted-foreground",children:"A simple spine so a two-minute answer stays clear."}),d.jsxs("ol",{className:"mt-3 space-y-2 text-sm",children:[d.jsx(wn,{n:"S",title:"Situation",children:"Set the scene in one or two sentences. Where, when, what was at stake?"}),d.jsx(wn,{n:"T",title:"Task",children:"What was your specific responsibility or goal?"}),d.jsx(wn,{n:"A",title:"Action",children:"What you actually did, in sequence. This is the longest part."}),d.jsx(wn,{n:"R",title:"Result + reflection",children:"What happened, and what you learned or would do differently."})]})]}),d.jsx(TorontoSteps,{}),d.jsxs("div",{className:"rounded-xl border border-border bg-card p-5",children:[d.jsx("h3",{className:"font-display text-base font-bold",children:"Four steps — for Casper dilemmas"}),d.jsx("p",{className:"mt-1 text-sm text-muted-foreground",children:"Use this to reason out loud instead of jumping to a verdict."}),d.jsxs("ol",{className:"mt-3 space-y-2 text-sm",children:[d.jsx(wn,{n:"1",title:"Name the core issue",children:"What is actually at stake, and which values are in tension?"}),d.jsx(wn,{n:"2",title:"See all the people",children:"Who is affected, and how does each person experience this?"}),d.jsx(wn,{n:"3",title:"Weigh options",children:"Two or three realistic paths, with their consequences."}),d.jsx(wn,{n:"4",title:"Choose & justify",children:"Pick one and explain why, acknowledging the trade-off."})]})]})]})]}),d.jsxs("section",{className:"grid gap-4 md:grid-cols-2 lg:grid-cols-3",children:[d.jsx(hf,{rubric:Ih,tone:"maroon"}),d.jsx(hf,{rubric:torontoRubric(),tone:"maroon"}),d.jsx(hf,{rubric:Oh,tone:"casper"})]}),d.jsxs("section",{className:"rounded-xl border border-border bg-card p-5",children:[d.jsx("h2",{className:"font-display text-lg font-bold",children:"Five habits for stronger answers"}),d.jsxs("ul",{className:"mt-3 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2",children:[d.jsxs("li",{className:"flex gap-2",children:[d.jsx("span",{className:"text-primary",children:"1."})," Answer the question that was asked before adding context."]}),d.jsxs("li",{className:"flex gap-2",children:[d.jsx("span",{className:"text-primary",children:"2."})," Be specific. One real detail beats three generalities."]}),d.jsxs("li",{className:"flex gap-2",children:[d.jsx("span",{className:"text-primary",children:"3."})," Show your reasoning, not just your conclusion."]}),d.jsxs("li",{className:"flex gap-2",children:[d.jsx("span",{className:"text-primary",children:"4."})," Name the other people's perspective, especially in Casper."]}),d.jsxs("li",{className:"flex gap-2",children:[d.jsx("span",{className:"text-primary",children:"5."})," End with what you learned or would do differently."]})]})]}),d.jsx(Gw,{}),d.jsxs("section",{children:[d.jsx("h2",{className:"font-display text-lg font-bold",children:"Sources"}),d.jsx("p",{className:"mt-1 text-sm text-muted-foreground",children:"Format details are drawn from the official program and test-maker pages."}),d.jsx("ul",{className:"mt-3 space-y-2",children:[...kw,{label:"U of T Engineering — Personal Profile FAQ",url:"https://discover.engineering.utoronto.ca/faqs/",note:"Official profile format and preparation advice."}].map(r=>d.jsxs("li",{children:[d.jsxs("a",{href:r.url,target:"_blank",rel:"noreferrer",className:"inline-flex items-start gap-1.5 text-sm font-medium text-primary hover:underline",children:[r.label,d.jsx(Ow,{className:"mt-0.5 h-3.5 w-3.5 shrink-0"})]}),d.jsx("p",{className:"text-xs text-muted-foreground",children:r.note})]},r.url))})]})]})}function at({label:r,children:o}){return d.jsxs("li",{className:"flex flex-col gap-0.5 sm:flex-row sm:gap-2",children:[d.jsx("span",{className:"shrink-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:w-32 sm:pt-0.5",children:r}),d.jsx("span",{className:"min-w-0",children:o})]})}function wn({n:r,title:o,children:i}){return d.jsxs("li",{className:"flex gap-2.5",children:[d.jsx("span",{className:"flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground",children:r}),d.jsxs("span",{children:[d.jsxs("span",{className:"font-semibold",children:[o,"."]})," ",d.jsx("span",{className:"text-muted-foreground",children:i})]})]})}function hf({rubric:r,tone:o}){return d.jsxs("div",{className:"rounded-xl border border-border bg-card p-5",children:[d.jsx("h3",{className:`font-display text-base font-bold ${o==="casper"?"text-casper":"text-primary"}`,children:r.title}),d.jsx("ul",{className:"mt-3 space-y-2.5",children:r.criteria.map(i=>d.jsxs("li",{children:[d.jsx("div",{className:"text-sm font-semibold",children:i.label}),d.jsx("div",{className:"text-xs leading-relaxed text-muted-foreground",children:i.hint})]},i.id))}),d.jsx("div",{className:"mt-3 flex flex-wrap gap-1.5",children:r.bands.map(i=>d.jsx(jr,{tone:o==="casper"?"casper":"maroon",children:i.label},i.label))}),r.caveat&&d.jsx("p",{className:"mt-2 text-xs text-muted-foreground",children:r.caveat})]})}function Gw(){const{data:r,isLoading:o}=Ew(),i=r??[];return d.jsxs("section",{children:[d.jsx("h2",{className:"font-display text-lg font-bold",children:"Your practice log"}),d.jsx("p",{className:"mt-1 text-sm text-muted-foreground",children:"Every scored attempt is saved here so you can see progress across the week."}),o?d.jsx("p",{className:"mt-3 text-sm text-muted-foreground",children:"Loading your attempts…"}):i.length===0?d.jsx("div",{className:"mt-3 rounded-xl border border-dashed border-border bg-card p-6 text-center",children:d.jsx("p",{className:"text-sm text-muted-foreground",children:"No attempts yet. Score your first drill and it will appear here."})}):d.jsx("div",{className:"mt-3 overflow-x-auto rounded-xl border border-border",children:d.jsxs("table",{className:"w-full min-w-[480px] text-sm",children:[d.jsx("thead",{className:"bg-secondary text-left text-xs uppercase tracking-wide text-muted-foreground",children:d.jsxs("tr",{children:[d.jsx("th",{className:"px-3 py-2 font-semibold",children:"Date"}),d.jsx("th",{className:"px-3 py-2 font-semibold",children:"Test"}),d.jsx("th",{className:"px-3 py-2 font-semibold",children:"Prompt"}),d.jsx("th",{className:"px-3 py-2 font-semibold",children:"Mode"}),d.jsx("th",{className:"px-3 py-2 text-right font-semibold",children:"Score"})]})}),d.jsx("tbody",{children:i.map(l=>d.jsxs("tr",{className:"border-t border-border",children:[d.jsx("td",{className:"whitespace-nowrap px-3 py-2 text-muted-foreground",children:new Date(l.createdAt).toLocaleDateString(void 0,{month:"short",day:"numeric"})}),d.jsx("td",{className:"px-3 py-2",children:d.jsx(jr,{tone:l.track==="casper"?"casper":"maroon",children:l.track==="casper"?"Casper":l.track==="uoft"?"U of T":"McMaster"})}),d.jsx("td",{className:"px-3 py-2",children:l.track==="uoft"?toronto.find(t=>t.id===l.promptId)?.category:Vw(l.track,l.promptId)}),d.jsx("td",{className:"px-3 py-2 capitalize text-muted-foreground",children:l.mode}),d.jsx("td",{className:"px-3 py-2 text-right font-semibold text-primary",children:l.average.toFixed(1)})]},l.id))})]})})]})}const Yw=[{id:"plan",label:"7-day plan",icon:Tw},{id:"mcmaster",label:"McMaster drills",icon:So},{id:"uoft",label:"U of T drills",icon:So},{id:"casper",label:"Casper drills",icon:Fw},{id:"guide",label:"Guide & rubrics",icon:Ah}];function ModelBadge(){
 const c=useCoach(),h=N.createElement
-const name=c.ready?'Qwen3.5 '+c.size+'B':'MiniLM'
-const sub=c.busy?'Loading '+c.size+'B…':c.ready?(c.mode==='cpu'?'Local CPU + rubric':'Local AI + rubric'):'Standard + rubric'
-return h('button',{type:'button','data-testid':'model-badge','aria-live':'polite','aria-label':'Active grading model: '+name+(c.mode==='cpu'?' (CPU mode)':'')+'. Open model settings',onClick:()=>{
+const name=c.ready?(c.mode==='ollama'?'Ollama ('+c.size+')':'Qwen3.5 '+c.size+'B'):'MiniLM'
+const sub=c.busy?'Loading '+c.size+'…':c.ready?(c.mode==='cpu'?'Local CPU + rubric':c.mode==='ollama'?'Ollama on your laptop':'Local AI + rubric'):'Standard + rubric'
+return h('button',{type:'button','data-testid':'model-badge','aria-live':'polite','aria-label':'Active grading model: '+name+(c.mode==='cpu'?' (CPU mode)':c.mode==='ollama'?' (Ollama mode)':'')+'. Open model settings',onClick:()=>{
 const panel=document.getElementById('model-settings')
 panel.open=true
 panel.style.scrollMarginTop=(document.querySelector('header').offsetHeight+12)+'px'

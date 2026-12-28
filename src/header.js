@@ -1,8 +1,8 @@
 function ModelBadge(){
 const c=useCoach(),h=N.createElement
-const name=c.ready?'Qwen3.5 '+c.size+'B':'MiniLM'
-const sub=c.busy?'Loading '+c.size+'B…':c.ready?(c.mode==='cpu'?'Local CPU + rubric':'Local AI + rubric'):'Standard + rubric'
-return h('button',{type:'button','data-testid':'model-badge','aria-live':'polite','aria-label':'Active grading model: '+name+(c.mode==='cpu'?' (CPU mode)':'')+'. Open model settings',onClick:()=>{
+const name=c.ready?(c.mode==='ollama'?'Ollama ('+c.size+')':'Qwen3.5 '+c.size+'B'):'MiniLM'
+const sub=c.busy?'Loading '+c.size+'…':c.ready?(c.mode==='cpu'?'Local CPU + rubric':c.mode==='ollama'?'Ollama on your laptop':'Local AI + rubric'):'Standard + rubric'
+return h('button',{type:'button','data-testid':'model-badge','aria-live':'polite','aria-label':'Active grading model: '+name+(c.mode==='cpu'?' (CPU mode)':c.mode==='ollama'?' (Ollama mode)':'')+'. Open model settings',onClick:()=>{
 const panel=document.getElementById('model-settings')
 panel.open=true
 panel.style.scrollMarginTop=(document.querySelector('header').offsetHeight+12)+'px'

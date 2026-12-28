@@ -1,0 +1,41 @@
+{
+  "name": "prep-studio",
+  "version": "2.0.0",
+  "description": "Prep Studio — McMaster, U of T Engineering & Casper interview practice with local AI (WebGPU, WASM CPU, and Ollama)",
+  "main": "electron/main.js",
+  "scripts": {
+    "build": "node build.cjs",
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "productName": "Prep Studio",
+    "appId": "com.prepstudio.app",
+    "copyright": "Copyright © 2026",
+    "mac": {
+      "target": ["dmg", "zip"]
+    },
+    "win": {
+      "target": ["nsis", "zip"],
+      "icon": "build/icon.ico"
+    },
+    "linux": {
+      "target": ["AppImage", "deb"]
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "build.cjs",
+      "src/order.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "release"
+    }
+  }
+}

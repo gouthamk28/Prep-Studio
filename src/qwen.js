@@ -75,6 +75,55 @@ return res.choices[0].message.content
 abort:()=>{},
 unload:()=>engine.exit()}
 }
+async function startOllamaCoach(modelName,epoch){
+return {mode:'ollama',size:modelName,
+chat:async(req,signal)=>{
+const res=await fetch('http://localhost:11434/api/chat',{
+method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({model:modelName,messages:req.cpuMessages||req.messages,stream:false,options:{temperature:0.18,num_predict:req.max_tokens}}),
+signal
+})
+if(!res.ok)throw Error('Ollama error '+res.status)
+const data=await res.json()
+return data.message.content
+},
+abort:()=>{},
+unload:()=>{}}
+}
+async function switchOllamaCoach(modelName){
+if(coachState.busy)return
+const epoch=++coachEpoch
+inform({busy:true,size:modelName,ready:false,mode:'ollama',message:'Connecting to Ollama…'})
+localStorage.removeItem('studioModel')
+const previous=loadedCoach
+loadedCoach=null
+try{
+if(previous){try{await previous.unload()}catch(e){}}
+if(!modelName){inform({size:'',message:''});return}
+let tags
+try{
+const res=await fetch('http://localhost:11434/api/tags',{signal:AbortSignal.timeout(5000)})
+if(!res.ok)throw Error('ollama-not-running')
+tags=await res.json()
+}catch(e){throw Error('ollama-not-running')}
+const available=(tags.models||[]).map(m=>m.name)
+if(!available.some(n=>n===modelName||n.startsWith(modelName+':'))){
+throw Error('ollama-model-missing:'+modelName)
+}
+const engine=await startOllamaCoach(modelName,epoch)
+if(epoch!==coachEpoch){try{await engine.unload()}catch(e){};return}
+loadedCoach=engine
+localStorage.setItem('studioModel',modelName)
+inform({ready:true,mode:'ollama',message:'Connected to Ollama ('+modelName+'). Reviews run on your laptop.'})
+}catch(e){
+console.warn('Ollama connection failed',e)
+let msg='Could not connect to Ollama.'
+if(e.message==='ollama-not-running')msg='Ollama is not running on http://localhost:11434. Start the Ollama app, then try again.'
+else if(e.message.startsWith('ollama-model-missing:'))msg='Ollama model '+modelName+' not found. Run: ollama pull '+modelName
+else msg+=' Error: '+e.message
+inform({size:'',mode:'',ready:false,message:msg+' Standard grading stays on.'})
+}finally{inform({busy:false})}
+}
 async function switchCoach(size){
 if(coachState.busy)return
 const epoch=++coachEpoch
@@ -105,21 +154,36 @@ inform({size:'',mode:'',ready:false,message:blocked?'Qwen3.5 '+size+'B could not
 }
 function ModelSettings(){
 const h=N.createElement,c=useCoach(),cpuOnly=c.gpu===false
+const [tab,setTab]=N.useState(c.mode==='ollama'?'ollama':'local')
 const pick=c.size&&(!cpuOnly||cpuModels[c.size])?c.size:(cpuOnly?'0.8':'4')
 const [choice,select]=N.useState(pick)
+const [ollamaModel,setOllamaModel]=N.useState((c.mode==='ollama'&&c.size)?c.size:'qwen3:0.8b')
 N.useEffect(()=>{if(c.size)select(c.size)},[c.size])
 const chosen=cpuOnly&&!cpuModels[choice]?'0.8':choice
-const labels=cpuOnly?[['0.8','0.8B · Light (CPU)'],['2','2B · Slower on CPU'],['4','4B · Needs WebGPU'],['9','9B · Needs WebGPU']]:[['0.8','0.8B · Light'],['2','2B · Smaller laptops'],['4','4B · Balanced'],['9','9B · Highest capacity']]
+const localLabels=cpuOnly?[['0.8','0.8B · Light (CPU)'],['2','2B · Slower on CPU'],['4','4B · Needs WebGPU'],['9','9B · Needs WebGPU']]:[['0.8','0.8B · Light'],['2','2B · Smaller laptops'],['4','4B · Balanced'],['9','9B · Highest capacity']]
 const sizeNote=cpuOnly?({'0.8':'0.5','2':'1.3'})[chosen]:({'0.8':'1','2':'1.5','4':'3','9':'6'})[chosen]
+const readyName=c.mode==='ollama'?c.size:'Qwen3.5 '+c.size+'B'
 return h('details',{id:'model-settings',className:'rounded-xl border border-border bg-card px-4 py-3 text-sm mb-4'},
-h('summary',{style:{cursor:'pointer',fontWeight:600}},'On-device AI · '+(c.ready?'Qwen3.5 '+c.size+'B'+(c.mode==='cpu'?' (CPU)':''):c.busy?'Loading '+c.size+'B…':'Standard')+'   ·   '+(c.ready?'Settings':'Choose model')),
+h('summary',{style:{cursor:'pointer',fontWeight:600}},'On-device AI · '+(c.ready?(readyName+(c.mode==='cpu'?' (CPU)':c.mode==='ollama'?' (Ollama)':'')):c.busy?'Loading…':'Standard')+'   ·   '+(c.ready?'Settings':'Choose model')),
+h('div',{style:{display:'flex',gap:8,marginBottom:12}},
+h('button',{className:'rounded-lg border px-3 py-1 text-xs '+(tab==='local'?'bg-primary text-primary-foreground':'border-transparent'),onClick:()=>setTab('local')},'Local (browser)'),
+h('button',{className:'rounded-lg border px-3 py-1 text-xs '+(tab==='ollama'?'bg-primary text-primary-foreground':'border-transparent'),onClick:()=>setTab('ollama')},'Ollama (laptop)')),
+tab==='local'?(
 h('p',{className:'mt-3'},cpuOnly?'WebGPU is not available in this browser, so Qwen3.5 runs on the CPU instead. It stays on this device. 0.8B works in most browsers; replies take longer than with WebGPU.':'Enable a local language model for stricter feedback and first-person rewrites. Standard analysis stays available without WebGPU.'),
 h('div',{style:{display:'flex',gap:10,flexWrap:'wrap',margin:'12px 0'}},
-h('select',{value:chosen,disabled:c.busy,'aria-label':'Local model size',className:'rounded-lg border bg-background px-3 py-2',style:{maxWidth:'100%'},onChange:e=>select(e.target.value)},...labels.map(([value,label])=>h('option',{key:value,value,disabled:cpuOnly&&!cpuModels[value]},'Qwen3.5 '+label))),
+h('select',{value:chosen,disabled:c.busy,'aria-label':'Local model size',className:'rounded-lg border bg-background px-3 py-2',style:{maxWidth:'100%'},onChange:e=>select(e.target.value)},...localLabels.map(([value,label])=>h('option',{key:value,value,disabled:cpuOnly&&!cpuModels[value]},'Qwen3.5 '+label))),
 h('button',{className:'rounded-lg bg-primary text-primary-foreground px-3 py-2',disabled:c.busy||(c.size===chosen&&c.ready),onClick:()=>switchCoach(chosen)},c.size===chosen&&c.ready?'Enabled':'Download & enable'),
 c.ready&&h('button',{className:'underline',disabled:c.busy,onClick:()=>switchCoach('')},'Use standard')),
 h('p',{className:'text-xs text-muted-foreground'},'Allow about '+sizeNote+' GB for '+(cpuOnly?'the download and extra memory. No WebGPU needed; expect slower replies.':'downloads and extra graphics memory.')+' Use Wi-Fi. The browser caches weights when possible and remembers your choice on this device. Models may give inaccurate advice. Check every rewrite.'),
-h('p',{role:'status',className:'mt-2'},c.message))
+h('p',{role:'status',className:'mt-2'},c.message)
+):(
+h('p',{className:'mt-3'},'Use Ollama running on your laptop. Reviews run locally on your machine—no browser model download. First install Ollama, then run: ollama pull qwen3:0.8b'),
+h('div',{style:{display:'flex',gap:10,flexWrap:'wrap',margin:'12px 0'}},
+h('input',{value:ollamaModel,onChange:e=>setOllamaModel(e.target.value),placeholder:'qwen3:0.8b',className:'rounded-lg border bg-background px-3 py-2',style:{flex:1,minWidth:180}}),
+h('button',{className:'rounded-lg bg-primary text-primary-foreground px-3 py-2',disabled:c.busy,onClick:()=>switchOllamaCoach(ollamaModel.trim())},c.mode==='ollama'&&c.ready&&c.size===ollamaModel?'Connected':'Connect'),
+c.ready&&c.mode==='ollama'&&h('button',{className:'underline',disabled:c.busy,onClick:()=>switchOllamaCoach('')},'Disconnect')),
+h('p',{role:'status',className:'mt-2'},c.message)
+))
 }
 probeGpu()
 const savedModel=localStorage.getItem('studioModel')
@@ -159,13 +223,13 @@ return {...base,scores,avg:(scores.reduce((sum,s)=>sum+s.score,0)/5).toFixed(1),
 function runCoach(j){
 const base=j.standard,text=j.text,epoch=coachEpoch,model=loadedCoach
 if(!base||!model||!coachState.ready||j.pending)return
-const label='Qwen3.5 '+coachState.size+'B'
+const label=coachState.mode==='ollama'?'Ollama ('+coachState.size+')':'Qwen3.5 '+coachState.size+'B'
 j.pending=true;j.notice='Waiting for '+label+'…';j.change()
 coachQueue=coachQueue.then(async()=>{
 let timer,controller
 try{
 if(epoch!==coachEpoch||j.standard!==base)throw Error('changed')
-j.notice=label+' is reviewing your answer locally'+(model.mode==='cpu'?' on the CPU, so it may take a minute.':'.')+' Standard results are shown while you wait.';j.change()
+j.notice=label+' is reviewing your answer locally'+(model.mode==='cpu'?' on the CPU, so it may take a minute.':model.mode==='ollama'?' on your laptop via Ollama, so it may take a minute.':'.')+' Standard results are shown while you wait.';j.change()
 const r=coachingRequest(j.task,j.q,text,base.scores.map(s=>s.label),!!j.typed)
 controller=typeof AbortController!=='undefined'?new AbortController():null
 const cpuTimeout=model.mode==='cpu'?600000:360000
@@ -194,7 +258,7 @@ finally{clearTimeout(timer);j.pending=false;j.change()}
 function ReviewChoice({job}){
 const h=N.createElement,c=useCoach()
 return h('div',{className:'mt-2 text-sm'},h('p',{role:'status'},job.notice||'Standard analysis'),
-!job.pending&&c.ready&&job.report.model!=='Qwen3.5 '+c.size+'B'&&h('button',{className:'underline',onClick:()=>runCoach(job)},'Review with Qwen3.5 '+c.size+'B'),
+!job.pending&&c.ready&&job.report.model!==(c.mode==='ollama'?'Ollama ('+c.size+')':'Qwen3.5 '+c.size+'B')&&h('button',{className:'underline',onClick:()=>runCoach(job)},'Review with '+(c.mode==='ollama'?'Ollama ('+c.size+')':'Qwen3.5 '+c.size+'B')),
 !c.ready&&h('small',null,'Choose a model under On-device AI above to add language model feedback.'))
 }
 
