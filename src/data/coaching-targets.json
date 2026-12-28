@@ -1,0 +1,56 @@
+{
+  "bank-M04": "Set the situation with enough detail that the other person is real. Focus on what you actually did and what it cost you. Avoid making yourself the hero of their story. Reflect on what you learned about the difference between helping and fixing.",
+  "bank-M07": "Say what you observed, not what you concluded about them. Show how you framed it so it could be heard. Describe the change that followed. Be honest if it did not go well and what you would do differently.",
+  "bank-M09": "Show the gap you noticed and the first thing you did about it. Describe how you got others to move without being able to instruct them. Be specific about the mechanism: did you propose a plan, take the unloved task, or broker a disagreement? End with what the team achieved.",
+  "bank-M11": "Describe the starting point and the requirement. Separate what you designed from what you followed. Name the specific design decision that was yours. Show the trade-off you chose and why. Include what failed along the way.",
+  "bank-M15": "Explain why you stayed, in terms of what you valued rather than what you feared. Describe the point where quitting was genuinely reasonable. Show how you sustained effort: milestones, support, adjusting the method. Say what it cost and whether you would choose it again.",
+  "bank-M17": "Name the competing commitments concretely. Describe the decision you made about what would give. Show the systems you used, not just the willpower. Be honest about what slipped and how you handled that. Note what you would protect earlier next time.",
+  "bank-M18": "Structure it: situation, the disagreement in one sentence, what you did, the outcome, the lesson. Show that you argued with reasons rather than volume. Be clear about whether you changed the decision or accepted it, and why that was right. Keep it under 250 words.",
+  "bank-M20": "Define community in your own words in one sentence, avoiding cliches. Give two concrete examples with your role in each. Show what you have received as well as given. Close with what you want to contribute at McMaster specifically.",
+  "bank-U01": "Open with the question you wanted answered, not the topic. Show what you actually did: read, built, asked, tested. Admit what you still do not understand. Connect it to how you think, not to how impressive it sounds.",
+  "bank-U03": "Describe the problem from direct observation. Explain why it matters to you personally, briefly. Say what you would actually do first. Be honest about what you do not yet know how to solve.",
+  "bank-U04": "Name the concept and who you explained it to. Show the analogy or reframing you chose and why it fit that person. Describe how you checked they understood. Reflect on what teaching it revealed about your own grasp.",
+  "bank-U05": "Set the scene with real stakes. Describe your immediate reaction honestly, including if it was defensive. Show what you did to correct the record. End with how it changed your behaviour, with an example.",
+  "bank-U08": "Name a real decision you faced with two genuine costs. State the criteria you used and where they came from. Show what you chose and what you accepted losing. Reflect on whether you would choose the same again.",
+  "bank-U09": "Explain why trust was missing at the start. Describe the small consistent actions you took. Show the moment it shifted. Be clear about what you did not compromise.",
+  "bank-C01": [
+    "Lead with the most likely explanation before the worst one.",
+    "What would you consider before deciding whether to tell your professor? Give a concrete reason and explain what would change your decision."
+  ],
+  "bank-C02": [
+    "Be unambiguous that fabricated data cannot be submitted.",
+    "How do you weigh loyalty to your partner against the integrity of the report? Give a concrete reason and explain what would change your decision."
+  ],
+  "bank-C05": [
+    "Name the pattern honestly, including your own role in creating it.",
+    "What might the quieter members be experiencing that you have not considered? Give a concrete reason and explain what would change your decision."
+  ],
+  "bank-C08": [
+    "Clarify what is actually being asked: framing and summarising are normal, omitting a real result is not.",
+    "What would you need to know before deciding how far to push back? Give a concrete reason and explain what would change your decision."
+  ],
+  "bank-C10": [
+    "Correct it immediately, briefly, and without a long apology: give the right number and continue.",
+    "What would you do afterwards? Give a concrete reason and explain what would change your decision."
+  ],
+  "bank-C13": [
+    "Explain that an accommodation levels a barrier rather than granting an advantage, and do not disclose or speculate about the reason.",
+    "What would you do if the accommodation affects your own workload? Give a concrete reason and explain what would change your decision."
+  ],
+  "bank-C15": [
+    "Define what the demo must prove, then choose the fix that protects that.",
+    "How do you manage the team while you decide? Give a concrete reason and explain what would change your decision."
+  ],
+  "bank-C17": [
+    "Speak to each of them separately first to understand the actual disagreement, which is often about process rather than personality.",
+    "What if one of them refuses to work with the other? Give a concrete reason and explain what would change your decision."
+  ],
+  "bank-C19": [
+    "Acknowledge the disappointment plainly without bitterness or false cheer.",
+    "What do you do in the following weeks? Give a concrete reason and explain what would change your decision."
+  ],
+  "bank-C24": [
+    "Stop and check in rather than pushing through: ask what would be most useful, or offer a plain-language summary of why the work matters.",
+    "How would you have prepared differently? Give a concrete reason and explain what would change your decision."
+  ]
+}

@@ -1,0 +1,1 @@
+Ws.push(...{{mcmaster}});toronto.push(...{{uoft}});ml.push(...{{casper}});Object.assign(targets,{{coaching-targets}});

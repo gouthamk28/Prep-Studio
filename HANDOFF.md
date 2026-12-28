@@ -1,0 +1,22 @@
+# Continue my Prep Studio project
+
+You are taking over an existing working web app. Read README.md and PUBLISH.md and inspect the attached source ZIP first. Use the supplied files as the source of truth. Do not rebuild from scratch or download a fresh clone. Run the build and tests before editing. If I have not specified another feature, briefly confirm the baseline and ask what I want to change next.
+
+I am preparing for McMaster Engineering, University of Toronto Engineering and Casper. Keep the site free, usable by friends, hosted as a static GitHub Pages project at a repository subpath, with no backend, paid API, credentials or account required. I plan to upload the files myself. Do not publish or push without a new request. Return updated source plus the standalone dist/index.html after changes.
+
+## What we built
+
+- Started from the browser bundle at https://gkunipractice.pplx.app/#/ and replaced the original progress server with browser storage. Preserve local progress and practice log keys and question IDs. Earlier versions were published privately on ChatGPT Sites. The attached GitHub build is newer and includes workbook additions. Never overwrite it with the older hosted copy.
+- A seven-day checklist, McMaster timed written and video answers, U of T Personal Profile drills with randomized three-question practice, and two-question Casper scenarios with video or typed modes. Keep the one-program-at-a-time Guide & Rubrics page, expandable explanations, log and sources, mobile tabs and persistent top-right active model badge. U of T timers are practice settings. Verify current official guidance before changing exam claims.
+- 22 McMaster prompts, 12 U of T prompts and 18 Casper scenarios, including 24 selected additions from Engineering Supplementary Application Practice Bank.xlsx. The added entries, 34 illustrative answers and coaching targets are in src/data. Preserve the distinction between samples and a candidate's actual experience.
+- Video uses MediaRecorder and replay. Whisper Tiny English transcribes speech. MiniLM semantic similarity plus custom rules assess content. MediaPipe estimates eye alignment. Delivery uses pace, long pauses and transcript fillers. Keep eye contact and delivery separate from answer quality. No clear face should mean no gaze score. Never reward a two-second test clip, silence, repetition or a long irrelevant answer. Keep the 15-second and 30-word minimum, evidence checks and grade caps. These scores are practice estimates.
+- Offer optional local Qwen3.5 via WebLLM and WebGPU in 0.8B, 2B, 4B and 9B sizes. Model downloads require the user's choice. Keep standard analysis available when generative AI fails. No external API receives the transcript. Browser dependencies and weights still require network downloads. Preserve alternate library sources. Keep scores strict and tied to evidence, explain what is missing, and rewrite the actual answer in first person. Never add achievements or numbers just to make a 5/5 answer. Ask for missing facts. Keep transcript editing and rescoring. Typed and written modes currently use examples and self-assessment.
+- The model prompt, structured response fields, safety checks, score blending, duplicate rejection and fallback are in src/qwen.js. The smaller model sometimes invents facts, repeats answers or gives inconsistent critique. Existing checks reduce these errors but cannot guarantee accuracy. The default rewrite is an extractive and rule-based editor in src/rewrite.js.
+
+## Verification and limitations
+
+The previous agent tested all 24 added drills opening under a localhost repository path, simulated camera and microphone capture, replay, transcription, standard scores, practice-log persistence, typed practice and Qwen3.5 2B generation. Real webcam accuracy, all browsers, every question end to end, the other model sizes and the final public GitHub URL have not been verified. The original uncompiled React project was never available. Read the build notes before changing bundled functions. Keep private recordings, the original workbook, secrets and test fixtures out of deployment files. Verify rights to republish third-party assets before public release.
+
+For future edits, test the affected paths, including mobile, failure states and browser storage. Be explicit about what was actually tested. Preserve the original project unless I request changes.
+
+My next request is [insert the next feature or bug here].

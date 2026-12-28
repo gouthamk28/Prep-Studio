@@ -1,0 +1,1 @@
+button[data-testid*="bank-"]{overflow-wrap:anywhere}button[data-testid*="card-scenario-bank-"]>div:first-child{flex-wrap:wrap}

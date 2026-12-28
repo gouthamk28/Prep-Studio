@@ -1,0 +1,86 @@
+[
+  {
+    "id": "bank-U01",
+    "category": "Curiosity",
+    "title": "Curiosity",
+    "prompt": "Tell us about something you are curious about and how you have pursued it.",
+    "focus": "Whether curiosity produces action, and whether you can explain your interest to someone outside it.",
+    "written": false,
+    "uoft": true,
+    "sample": "Why did my bike light fade at a stop even after a fast ride? I traced the wiring and read about how a capacitor stores charge. I borrowed a meter and compared the voltage after rides of different lengths. Longer rides stopped making a difference beyond a certain point. I still wanted to know how much energy the circuit lost as heat. My next step would be to compare two lights at the same starting voltage.",
+    "strongPoints": [
+      "Open with the question you wanted answered, not the topic. Show what you actually did: read, built, asked, tested. Admit what you still do not understand. Connect it to how you think, not to how impressive it sounds.",
+      "Watch out for naming a field rather than a question. Curiosity is specific."
+    ]
+  },
+  {
+    "id": "bank-U03",
+    "category": "Community design",
+    "title": "Community design",
+    "prompt": "What is a problem in your community you would want to work on, and why you?",
+    "focus": "Whether your ambitions are grounded and whether you have standing to pursue them.",
+    "written": false,
+    "uoft": true,
+    "sample": "At my bus stop I watched people step into the bike lane to see past an advertising panel. I take that route daily and know when the queues are longest. I would map sight lines at different heights and ask riders who use mobility aids where they wait. I could use my drafting experience to compare a transparent panel with a relocated shelter. I would bring both sketches to transit staff and ask riders to test the views before recommending a change.",
+    "strongPoints": [
+      "Describe the problem from direct observation. Explain why it matters to you personally, briefly. Say what you would actually do first. Be honest about what you do not yet know how to solve.",
+      "Watch out for a grand problem with no personal connection. U of T is asking why you, specifically."
+    ]
+  },
+  {
+    "id": "bank-U04",
+    "category": "Explaining complexity",
+    "title": "Explaining complexity",
+    "prompt": "Tell us about a time you explained something complex to someone without your background.",
+    "focus": "Whether you can translate technical ideas without condescending or over-simplifying.",
+    "written": false,
+    "uoft": true,
+    "sample": "My brother asked why our Wi-Fi slowed down even though the signal looked strong. I compared it to a cafeteria with a clear entrance but only one cashier. The signal gets you to the line, but everyone still shares the service. I asked what he thought would happen if we paused a large download. He predicted the video would stop buffering, and we tried it. His prediction told me more than asking whether he understood.",
+    "strongPoints": [
+      "Name the concept and who you explained it to. Show the analogy or reframing you chose and why it fit that person. Describe how you checked they understood. Reflect on what teaching it revealed about your own grasp.",
+      "Watch out for listing the steps you explained. The interesting part is the translation decision."
+    ]
+  },
+  {
+    "id": "bank-U05",
+    "category": "Owning a mistake",
+    "title": "Owning a mistake",
+    "prompt": "Describe a moment you were wrong in front of other people. What did you do next?",
+    "focus": "Whether you can be corrected without defensiveness.",
+    "written": false,
+    "uoft": true,
+    "sample": "At a club meeting I announced that our fundraiser had covered the trip. A teammate pointed out that I had counted pledged donations as cash. I felt embarrassed, but I stopped and corrected the number before anyone committed to a ticket. I sent a revised budget that evening and asked another member to check it. I now separate confirmed amounts from estimates in every update.",
+    "strongPoints": [
+      "Set the scene with real stakes. Describe your immediate reaction honestly, including if it was defensive. Show what you did to correct the record. End with how it changed your behaviour, with an example.",
+      "Watch out for a humblebrag about how gracefully you handled being wrong."
+    ]
+  },
+  {
+    "id": "bank-U08",
+    "category": "Trade-offs",
+    "title": "Trade-offs",
+    "prompt": "How do you decide between two options when both have real costs?",
+    "focus": "Whether you have a method, and whether you can reason about trade-offs explicitly.",
+    "written": false,
+    "uoft": true,
+    "sample": "For our outdoor exhibit we could rent a tent or move indoors. The tent would use our workshop budget, while the indoor room would cut attendance in half. I put safety first and then compared how many people could actually complete an activity. I chose the room and split the event into two sessions. We lost some walk-in visitors but kept the materials for every participant. I would choose the tent if we secured a separate sponsor.",
+    "strongPoints": [
+      "Name a real decision you faced with two genuine costs. State the criteria you used and where they came from. Show what you chose and what you accepted losing. Reflect on whether you would choose the same again.",
+      "Watch out for describing a decision with an obviously correct answer. Then there is no trade-off to discuss."
+    ]
+  },
+  {
+    "id": "bank-U09",
+    "category": "Earning trust",
+    "title": "Earning trust",
+    "prompt": "Describe a time you had to earn someone's trust.",
+    "focus": "Whether you understand trust as built through behaviour over time.",
+    "written": false,
+    "uoft": true,
+    "sample": "After I missed a rehearsal cue, the stage manager stopped assigning me solo transitions. I apologised and asked to shadow the next rehearsal. I made a cue sheet, checked it with the lighting operator and called each change back during practice. After three reliable rehearsals the manager asked me to handle the opening scene alone. I learned that a promise matters less than a pattern someone can observe.",
+    "strongPoints": [
+      "Explain why trust was missing at the start. Describe the small consistent actions you took. Show the moment it shifted. Be clear about what you did not compromise.",
+      "Watch out for claiming trust was instant because you were competent. Competence is not trust."
+    ]
+  }
+]

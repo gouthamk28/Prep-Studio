@@ -1,0 +1,114 @@
+[
+  {
+    "id": "bank-M04",
+    "category": "Engagement",
+    "title": "Helping without recognition",
+    "prompt": "Tell us about a time you helped someone who could not return the favour.",
+    "focus": "Motivation, and whether helping is conditional for you.",
+    "written": false,
+    "uoft": false,
+    "sample": "At the library I noticed a visitor turning away when the print kiosk asked for a password. I asked whether she wanted help and let her keep control of the screen. She was trying to print an appointment letter. We worked through the buttons together, and I drew a small map of the steps. She printed her second document on her own. That changed how I volunteer. I ask what someone wants to do independently before I offer to take over.",
+    "strongPoints": [
+      "Set the situation with enough detail that the other person is real. Focus on what you actually did and what it cost you. Avoid making yourself the hero of their story. Reflect on what you learned about the difference between helping and fixing.",
+      "Watch out for mentioning the cost so often that the help becomes about you."
+    ]
+  },
+  {
+    "id": "bank-M07",
+    "category": "Collaboration",
+    "title": "Giving difficult feedback",
+    "prompt": "Describe a time you had to give difficult feedback to a peer.",
+    "focus": "Maturity in communication, and whether you can be direct without being harsh.",
+    "written": false,
+    "uoft": false,
+    "sample": "My lab partner wrote a clear report, but the graph hid two readings that contradicted our conclusion. I asked privately whether we could walk through the raw data. I showed him exactly which points were missing and asked how he had chosen the range. He had used the default chart settings. We rebuilt the graph and softened our conclusion. Starting with a concrete observation gave him room to explain what happened.",
+    "strongPoints": [
+      "Say what you observed, not what you concluded about them. Show how you framed it so it could be heard. Describe the change that followed. Be honest if it did not go well and what you would do differently.",
+      "Watch out for softening it until the point disappears, then calling that kindness."
+    ]
+  },
+  {
+    "id": "bank-M09",
+    "category": "Collaboration",
+    "title": "Leading without a title",
+    "prompt": "Describe a time you led a team without having any formal authority.",
+    "focus": "Initiative and how you generate followership, which is the core of engineering leadership.",
+    "written": false,
+    "uoft": false,
+    "sample": "Three clubs had booked the same hallway for orientation. I had no authority to move anyone, so I taped a floor plan to a table and asked each group to mark its busiest time and minimum space. Two needed power and the third needed room for a line. I proposed sharing the outlets in shifts and moving the queue outdoors. Everyone agreed after we walked the route together. I learned that making constraints visible can get people to negotiate for themselves.",
+    "strongPoints": [
+      "Show the gap you noticed and the first thing you did about it. Describe how you got others to move without being able to instruct them. Be specific about the mechanism: did you propose a plan, take the unloved task, or broker a disagreement? End with what the team achieved.",
+      "Watch out for claiming leadership through the word lead. Show the actions that made people follow."
+    ]
+  },
+  {
+    "id": "bank-M11",
+    "category": "Innovation & Creativity",
+    "title": "Your original contribution",
+    "prompt": "Describe something you built, designed, or improved. What was original about it?",
+    "focus": "Whether you can identify your own contribution precisely, and whether you understand why it was novel.",
+    "written": false,
+    "uoft": false,
+    "sample": "Our greenhouse monitor used a standard moisture sensor. My contribution was a removable sleeve that held the probe at a consistent depth. I had noticed that two people could get different readings from the same pot. I cut three prototypes from scrap tubing and asked classmates to repeat the test. The adjustable sleeve slipped, but the fixed one gave the most consistent readings. I learned that improving the measurement process could be more useful than adding another sensor.",
+    "strongPoints": [
+      "Describe the starting point and the requirement. Separate what you designed from what you followed. Name the specific design decision that was yours. Show the trade-off you chose and why. Include what failed along the way.",
+      "Watch out for presenting a kit or tutorial build as original work. Be precise about what was yours."
+    ]
+  },
+  {
+    "id": "bank-M15",
+    "category": "Resilience",
+    "title": "Working through uncertainty",
+    "prompt": "Describe a time you kept going on something with no guarantee of success.",
+    "focus": "Persistence with judgement, which is different from stubbornness.",
+    "written": false,
+    "uoft": false,
+    "sample": "I spent a semester trying to restart our school newspaper. After two meetings only one writer had joined. I cared about giving new students a way to find activities, so I tried a smaller experiment. I asked each club for one short announcement and printed a single page. We agreed to stop if nobody submitted a second issue. Four clubs sent updates without prompting. Setting a checkpoint helped me keep going without committing everyone to an open-ended project.",
+    "strongPoints": [
+      "Explain why you stayed, in terms of what you valued rather than what you feared. Describe the point where quitting was genuinely reasonable. Show how you sustained effort: milestones, support, adjusting the method. Say what it cost and whether you would choose it again.",
+      "Watch out for framing endurance as suffering. Effort alone is not the competency; adaptive effort is."
+    ]
+  },
+  {
+    "id": "bank-M17",
+    "category": "Resilience",
+    "title": "Competing commitments",
+    "prompt": "Describe a period when you were stretched thin and how you managed it.",
+    "focus": "Whether you can prioritise and protect your own capacity, which matters in a demanding program.",
+    "written": false,
+    "uoft": false,
+    "sample": "During exams I had two evening shifts and a robotics build due on Friday. I mapped the work and saw that even a perfect week left no time to test. I asked our captain to drop my optional display feature and arranged a handoff for the wiring. I kept my shifts and used Thursday to test the core circuit. We caught a loose connector before the demo. I now tell teammates what has to give before a deadline turns into a surprise.",
+    "strongPoints": [
+      "Name the competing commitments concretely. Describe the decision you made about what would give. Show the systems you used, not just the willpower. Be honest about what slipped and how you handled that. Note what you would protect earlier next time.",
+      "Watch out for presenting exhaustion as a badge. The question is about management, not endurance."
+    ]
+  },
+  {
+    "id": "bank-M18",
+    "category": "Collaboration",
+    "title": "Disagreeing with a team decision",
+    "prompt": "Describe a time you disagreed with a team decision. What did you do, and what did you learn?",
+    "focus": "Judgement under disagreement, and written clarity.",
+    "written": true,
+    "uoft": false,
+    "sample": "Our team voted to replace the motor on a competition robot. I believed the gearbox was binding, and a new motor would use the rest of our budget. I worried that challenging the vote would waste time, so I proposed a fifteen-minute test and agreed to accept the result.\n\nWe ran the motor without the gearbox and measured the current. It was still unusually high. My theory was wrong. I shared the measurements, helped install the replacement and updated our troubleshooting notes.\n\nThe vote stood, but the test gave us confidence in the purchase. I learned to make dissent useful by naming the evidence that would change my own mind.",
+    "strongPoints": [
+      "Structure it: situation, the disagreement in one sentence, what you did, the outcome, the lesson. Show that you argued with reasons rather than volume. Be clear about whether you changed the decision or accepted it, and why that was right. Keep it under 250 words.",
+      "Watch out for a story where the team was simply wrong and you were right. Include what they saw that you did not."
+    ]
+  },
+  {
+    "id": "bank-M20",
+    "category": "Engagement",
+    "title": "Community in practice",
+    "prompt": "What does community mean to you, and how have you acted on that?",
+    "focus": "Whether your idea of community is lived or abstract.",
+    "written": true,
+    "uoft": false,
+    "sample": "Community means making it easier for the next person to participate. I learned that at our neighbourhood garden, where I spent my first Saturday wondering which tools I was allowed to use.\n\nWhen I became a regular, I labelled the shared tools and made a picture guide for the shed. A new volunteer pointed out that the guide still assumed people knew which jobs needed doing. We added a board with short tasks and a contact for each one.\n\nLater, I brought the same idea to our coding club. I paired first-time visitors with someone who could help them run a small program before the meeting ended. One of those students now runs the welcome table. These experiences taught me to look for the unwritten rules that keep people on the sidelines.",
+    "strongPoints": [
+      "Define community in your own words in one sentence, avoiding cliches. Give two concrete examples with your role in each. Show what you have received as well as given. Close with what you want to contribute at McMaster specifically.",
+      "Watch out for listing volunteer hours. The question asks what you think, not what you logged."
+    ]
+  }
+]
