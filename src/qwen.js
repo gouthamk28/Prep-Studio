@@ -69,7 +69,7 @@ if(pct!==lastPct&&(now-lastAt>150||pct===100)){lastPct=pct;lastAt=now;inform({me
 if(epoch!==coachEpoch){try{await engine.exit()}catch(e){};throw Error('changed')}
 return {mode:'cpu',size,
 chat:async(req,signal)=>{
-const res=await engine.createChatCompletion({messages:req.cpuMessages||req.messages,temperature:req.temperature,max_tokens:Math.min(req.max_tokens,500),chat_template_kwargs:{enable_thinking:false},abortSignal:signal,cache_prompt:true})
+const res=await engine.createChatCompletion({messages:req.cpuMessages||req.messages,temperature:req.temperature,max_tokens:req.max_tokens,chat_template_kwargs:{enable_thinking:false},abortSignal:signal,cache_prompt:true})
 return res.choices[0].message.content
 },
 abort:()=>{},
@@ -168,9 +168,20 @@ if(epoch!==coachEpoch||j.standard!==base)throw Error('changed')
 j.notice=label+' is reviewing your answer locally'+(model.mode==='cpu'?' on the CPU, so it may take a minute.':'.')+' Standard results are shown while you wait.';j.change()
 const r=coachingRequest(j.task,j.q,text,base.scores.map(s=>s.label),!!j.typed)
 controller=typeof AbortController!=='undefined'?new AbortController():null
-const raw=await Promise.race([model.chat(r,controller&&controller.signal),new Promise((_,reject)=>{timer=setTimeout(()=>{try{model.abort()}catch(e){}if(controller)try{controller.abort()}catch(e){}reject(Error('timeout'))},360000)})])
+const cpuTimeout=model.mode==='cpu'?600000:360000
+let raw,next
+try{
+raw=await Promise.race([model.chat(r,controller&&controller.signal),new Promise((_,reject)=>{timer=setTimeout(()=>{try{model.abort()}catch(e){}if(controller)try{controller.abort()}catch(e){}reject(Error('timeout'))},cpuTimeout)})])
 if(epoch!==coachEpoch||j.standard!==base)throw Error('changed')
-const next=combineReview(base,raw,text,label)
+next=combineReview(base,raw,text,label)
+}catch(e){
+if(model.mode==='cpu'&&e.message==='format'){
+const repair={...r,messages:[...r.messages,{role:'user',content:'Your previous answer was not valid JSON. Return ONLY one compact JSON object with exactly these 10 keys: quote, critique, next, rewrite, gap, grade1, grade2, grade3, grade4, grade5. No markdown, no extra text.'}]}
+raw=await Promise.race([model.chat(repair,controller&&controller.signal),new Promise((_,reject)=>{timer=setTimeout(()=>{try{model.abort()}catch(e){}if(controller)try{controller.abort()}catch(e){}reject(Error('timeout'))},cpuTimeout)})])
+if(epoch!==coachEpoch||j.standard!==base)throw Error('changed')
+next=combineReview(base,raw,text,label)
+}else throw e
+}
 const limit=j.typed?typedMaximum(base.eligibleWords):maximum(j.duration,base.eligibleWords)
 next.scores.forEach(s=>s.score=Math.min(s.score,limit))
 next.avg=(next.scores.reduce((sum,s)=>sum+s.score,0)/5).toFixed(1)
