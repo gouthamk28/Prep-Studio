@@ -72,14 +72,14 @@ if(!cas&&!technical&&!/\b(took one lesson|learned|learnt|realized|realised|taugh
 }
 return {body,gaps:gaps.slice(0,3)}
 }
-function PersonalDraft({draft}){
+function PersonalDraft({draft,typed}){
 const h=N.createElement,[copied,set]=N.useState('')
 return h('div',{className:'mt-4 rounded-lg border border-border p-4',style:{borderLeft:'3px solid currentColor'}},
 h('h4',{className:'font-display text-lg font-semibold'},'Your answer, rewritten'),
 h('small',null,'Practice draft · Aim for 5/5'),
 draft.body&&h('p',{className:'mt-3',style:{whiteSpace:'pre-wrap',lineHeight:1.65}},draft.body),
 draft.gaps.length>0&&h('div',{className:'mt-3'},h('strong',null,'Add these details in your own words'),...draft.gaps.map(g=>h('p',{key:g},'• '+g))),
-h('p',{className:'mt-3 text-xs text-muted-foreground'},'Check the wording against your experience. Edit the transcript below and rescore to rebuild the draft.'),
+h('p',{className:'mt-3 text-xs text-muted-foreground'},typed?'Check the wording against your experience. Edit the response below and rescore to rebuild the draft.':'Check the wording against your experience. Edit the transcript below and rescore to rebuild the draft.'),
 draft.body&&h('button',{className:'mt-3 rounded-lg bg-primary text-primary-foreground px-3 py-1.5',onClick:async()=>{try{await navigator.clipboard.writeText(draft.body);set('Copied')}catch{set('Select the draft to copy it')}}},copied||'Copy draft'))
 }
 

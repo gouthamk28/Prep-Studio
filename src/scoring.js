@@ -79,7 +79,7 @@ const reason=has(1),act=has(0),result=has(2),detail=has(3)
 const enough=solid.length>=2&&linked&&relevant.length>=1
 const full=act&&reason&&(cas||design?solid.length>=3:result)
 const low=evidence.filter(x=>x.generic>.55).length>=evidence.length*.55||!solid.length||!relevant.length||!linked
-const cap=Math.min(maximum(j.duration,count),low?1:!enough||solid.length/evidence.length<.25?2:!full||fit<.33?3:solid.length<4||relevant.length<2||fit<.42?4:5)
+const cap=Math.min(j.typed?typedMaximum(count):maximum(j.duration,count),low?1:!enough||solid.length/evidence.length<.25?2:!full||fit<.33?3:solid.length<4||relevant.length<2||fit<.42?4:5)
 const points=x=>Math.min(cap,Math.max(1,Math.round(x)))
 const scores=rows.map(([label,anchor,re,tip],k)=>{
 const support=solid.filter(x=>re.test(x.piece)||x.match[k]>.34)
@@ -87,7 +87,7 @@ const best=Math.max(0,...solid.map(x=>x.match[k]))
 const bonus=cas?[act,reason,reason,act]:[act&&reason,detail,result,fit>.4]
 return {label,score:points(1+Math.min(1.4,best*2)+(support.length?1:0)+(support.length>1?.6:0)+(bonus[k]?.85:0)),tip}
 })
-const pace=Math.round(60*n/j.duration)
+const pace=j.typed?0:Math.round(60*n/j.duration)
 scores.push({label:'Communication',score:points(1+Number(act)+Number(reason)+Number(relevant.length>=2)+Number(full&&solid.length>=4&&evidence.every(x=>!x.duplicate))),tip:'Lead with your decision, then give the reason and the consequence.'})
 const ranked=[...scores].sort((a,b)=>a.score-b.score)
 const weakness=x=>x.generic-x.topical+Number(x.echo||x.duplicate)+Number(!x.concrete)
@@ -100,11 +100,11 @@ return {eligibleWords:count,scores,avg:(scores.reduce((a,b)=>a+b.score,0)/5).toF
 async function assess(j){
 j.error='';j.report=null;j.status='Comparing your answer with the practice rubric…';j.change()
 try{
-const cas=j.q!=null,t=j.task,text=j.text.trim(),words=text.split(/\s+/),n=words.length
+const cas=j.q!=null,t=j.task,text=(j.text||'').trim(),words=text.split(/\s+/).filter(Boolean),n=words.length
 const tokens=text.toLowerCase().match(/[a-z0-9]+(?:['’][a-z]+)*/g)||[]
 const useful=tokens.filter(x=>!/^(um+|uh+|erm+|ah+|hmm+|test|testing)$/.test(x))
-if(!maximum(j.duration,useful.length)||new Set(useful).size<12||new Set(useful).size<useful.length*.18){
-j.status='';j.error='Insufficient answer · No grades awarded. Record at least 15 seconds and 30 words. Avoid repeating the same phrase. Explain what you did, why and what changed.';j.change();return
+if(!(j.typed?typedMaximum(useful.length):maximum(j.duration,useful.length))||new Set(useful).size<12||new Set(useful).size<useful.length*.18){
+j.status='';j.error='Insufficient answer · No grades awarded. '+(j.typed?'Write at least 30 words for this response. ':'Record at least 15 seconds and 30 words. ')+'Avoid repeating the same phrase. Explain what you did, why and what changed.';j.change();return
 }
 const prompt=cas?t.questions[j.q]:t.prompt,ref=cas?t.samples[j.q]:t.sample
 const rows=cas?ca:t.uoft?[

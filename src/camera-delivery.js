@@ -45,6 +45,9 @@ return url
 function maximum(seconds,n){
 return seconds<15||n<30?0:seconds<22||n<45?3:seconds<30||n<60?4:5
 }
+function typedMaximum(n){
+return n<30?0:n<45?3:n<60?4:5
+}
 function eyeGrade(s,seconds,limit){
 if(!limit||!s||s.error||s.seen<24||s.seen<seconds*1.45||s.seen<s.frames*.7)return 0
 const ratio=s.aligned/s.seen
