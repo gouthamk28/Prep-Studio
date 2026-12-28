@@ -1,7 +1,8 @@
 function ModelBadge(){
 const c=useCoach(),h=N.createElement
 const name=c.ready?'Qwen3.5 '+c.size+'B':'MiniLM'
-return h('button',{type:'button','data-testid':'model-badge','aria-live':'polite','aria-label':'Active grading model: '+name+'. Open model settings',onClick:()=>{
+const sub=c.busy?'Loading '+c.size+'B…':c.ready?(c.mode==='cpu'?'Local CPU + rubric':'Local AI + rubric'):'Standard + rubric'
+return h('button',{type:'button','data-testid':'model-badge','aria-live':'polite','aria-label':'Active grading model: '+name+(c.mode==='cpu'?' (CPU mode)':'')+'. Open model settings',onClick:()=>{
 const panel=document.getElementById('model-settings')
 panel.open=true
 panel.style.scrollMarginTop=(document.querySelector('header').offsetHeight+12)+'px'
@@ -9,7 +10,7 @@ panel.scrollIntoView({block:'start'})
 panel.querySelector('summary').focus({preventScroll:true})
 },className:'shrink-0 rounded-xl border border-border bg-card px-3 py-1 text-xs font-medium',style:{textAlign:'right',lineHeight:1.45}},
 h('span',{style:{display:'block',whiteSpace:'nowrap',fontWeight:700}},h('span',{style:{color:c.ready?'var(--status-ok, #148060)':'currentColor'},'aria-hidden':true},'● '),name),
-h('span',{className:'text-muted-foreground'},c.busy?'Loading '+c.size+'B…':c.ready?'Local AI + rubric':'Standard + rubric'))
+h('span',{className:'text-muted-foreground'},sub))
 }
 function torontoRubric(){
 return {...Ih,title:'U of T Engineering practice rubric',intro:'Score each area from 1 to 5 using evidence from your answer. These are practice criteria.',caveat:'Use 1 for missing evidence, 3 for a relevant but incomplete answer and 5 for specific, well-supported reasoning. These scores are for practice only.',
