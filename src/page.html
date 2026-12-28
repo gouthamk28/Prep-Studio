@@ -14,12 +14,20 @@
       content="Plan seven days, drill timed video and written answers, practise Casper dilemmas, and get on-device feedback with real rubrics."
     />
     <meta name="theme-color" content="#7a003d" />
+    <script>
+      try {
+        if (localStorage.getItem('prepStudio.theme') === 'dark') {
+          document.documentElement.classList.add('dark')
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#140f12')
+        }
+      } catch (e) {}
+    </script>
     <link
       rel="icon"
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%237a003d%22%2F%3E%3Cpath%20d%3D%22M18%2015h16c7.7%200%2012.8%204.3%2012.8%2011.2%200%207-5.1%2011.4-12.8%2011.4h-7V50h-9V15zm9%207.6v8h5c2.8%200%204.6-1.6%204.6-4s-1.8-4-4.6-4h-5z%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2247%22%20r%3D%226%22%20fill%3D%22%231d6263%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.5%22%2F%3E%3C%2Fsvg%3E"
     />
-    <style>{{theme-fonts}}</style><style>{{mobile}}</style><style>{{guide}}</style><style>{{bank}}</style></head>
+    <style>{{theme-fonts}}</style><style>{{mobile}}</style><style>{{guide}}</style><style>{{bank}}</style><style>{{theme}}</style></head>
   <body>
     <div id="root"></div>
   <script type="module">{{app}}</script></body>

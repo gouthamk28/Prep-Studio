@@ -8,7 +8,7 @@ panel.style.scrollMarginTop=(document.querySelector('header').offsetHeight+12)+'
 panel.scrollIntoView({block:'start'})
 panel.querySelector('summary').focus({preventScroll:true})
 },className:'shrink-0 rounded-xl border border-border bg-card px-3 py-1 text-xs font-medium',style:{textAlign:'right',lineHeight:1.45}},
-h('span',{style:{display:'block',whiteSpace:'nowrap',fontWeight:700}},h('span',{style:{color:c.ready?'#148060':'currentColor'},'aria-hidden':true},'● '),name),
+h('span',{style:{display:'block',whiteSpace:'nowrap',fontWeight:700}},h('span',{style:{color:c.ready?'var(--status-ok, #148060)':'currentColor'},'aria-hidden':true},'● '),name),
 h('span',{className:'text-muted-foreground'},c.busy?'Loading '+c.size+'B…':c.ready?'Local AI + rubric':'Standard + rubric'))
 }
 function torontoRubric(){

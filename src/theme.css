@@ -1,0 +1,14 @@
+:root{--status-ok:#148060}
+html{color-scheme:light;background-color:hsl(var(--background))}
+html.dark{color-scheme:dark}
+.dark{--button-outline:rgba(255,255,255,.12);--badge-outline:rgba(255,255,255,.06);--opaque-button-border-intensity:9;--elevate-1:rgba(255,255,255,.04);--elevate-2:rgba(255,255,255,.09);--background:330 14% 7%;--foreground:30 20% 96%;--border:330 10% 20%;--card:330 12% 10%;--card-foreground:30 20% 96%;--card-border:330 10% 14%;--sidebar:330 12% 10%;--sidebar-foreground:30 20% 96%;--sidebar-border:330 10% 20%;--sidebar-primary:334 82% 72%;--sidebar-primary-foreground:332 45% 10%;--sidebar-accent:330 10% 16%;--sidebar-accent-foreground:30 20% 96%;--sidebar-ring:334 82% 72%;--popover:330 12% 12%;--popover-foreground:30 20% 96%;--popover-border:330 10% 20%;--primary:334 82% 72%;--primary-foreground:332 45% 10%;--secondary:330 10% 16%;--secondary-foreground:30 20% 96%;--muted:330 10% 18%;--muted-foreground:330 8% 72%;--accent:330 10% 17%;--accent-foreground:30 20% 96%;--destructive:0 86% 72%;--destructive-foreground:0 55% 10%;--input:330 8% 30%;--ring:334 82% 72%;--chart-1:334 82% 72%;--chart-2:173 58% 62%;--chart-3:43 74% 65%;--chart-4:262 83% 74%;--chart-5:27 87% 68%;--primary-border:hsl(var(--primary));--secondary-border:hsl(var(--secondary));--muted-border:hsl(var(--muted));--accent-border:hsl(var(--accent));--destructive-border:hsl(var(--destructive));--sidebar-primary-border:hsl(var(--sidebar-primary));--sidebar-accent-border:hsl(var(--sidebar-accent));--casper:173 58% 62%;--casper-soft:178 38% 15%;--maroon-soft:332 38% 17%;--status-ok:#5fd3ab}
+.dark .bg-casper{color:hsl(178 55% 10%)}
+.dark .bg-destructive{color:hsl(var(--destructive-foreground))}
+.dark .text-red-600{color:#ff8f8f}
+.dark .fill-red-600{fill:#ff8f8f}
+.dark input::placeholder,.dark textarea::placeholder{color:hsl(var(--muted-foreground))}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;min-height:36px;padding:0 10px;border:1px solid hsl(var(--border));border-radius:12px;background:hsl(var(--card));color:hsl(var(--foreground));font-size:12px;font-weight:600;line-height:1;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.theme-toggle:hover{background:hsl(var(--secondary));border-color:hsl(var(--primary)/.45)}
+.theme-toggle:focus-visible{outline:none;box-shadow:0 0 0 2px hsl(var(--ring))}
+.theme-toggle svg{width:16px;height:16px;flex:none}
+@media(max-width:400px){.theme-toggle{width:36px;padding:0}.theme-toggle .theme-toggle-label{display:none}}
